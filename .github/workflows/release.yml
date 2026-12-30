@@ -1,0 +1,53 @@
+name: Release
+
+# Runs only when a version tag such as v1.0.0 is pushed. Creates a draft GitHub release
+# with the jar; publishing the draft is a manual step.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build tagged version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          declared="$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')"
+          [[ "$declared" == "$version" ]] || { echo "Tag $version does not match mod_version $declared"; exit 1; }
+          minecraft="$(sed -n 's/^minecraft_version=//p' gradle.properties | tr -d '\r')"
+          ./gradlew build --no-daemon
+          mkdir -p dist
+          install -m 0644 "build/libs/scalable_sable_compat-$version.jar" \
+            "dist/scalable_sable_compat-$version+mc$minecraft-neoforge.jar"
+          (cd dist && sha256sum *.jar > SHA256SUMS.txt)
+      - name: Create draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --clobber dist/*
+          else
+            gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag --draft \
+              --title "$GITHUB_REF_NAME" --notes-file CHANGELOG.md dist/*
+          fi
