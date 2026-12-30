@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.i218.scalablesablecompat.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ServerLevelPlotLightMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
