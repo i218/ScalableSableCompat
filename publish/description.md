@@ -1,3 +1,13 @@
+
+
+## License
+
+Copyright (c) 2026, Scalable Sable Compatibility contributors — [https://github.com/i218/ScalableSableCompat](https://github.com/i218/ScalableSableCompat)
+
+All rights reserved.
+
+Licensed under the [BSD 3-Clause License](https://github.com/i218/ScalableSableCompat/blob/main/LICENSE).
+
 <!-- Draft listing text for Modrinth and CurseForge. Not published yet. -->
 
 # Scalable Sable Compatibility

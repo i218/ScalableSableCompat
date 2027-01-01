@@ -102,5 +102,9 @@ The jar is written to `build/libs/`.
 
 ## License
 
+Copyright (c) 2026, Scalable Sable Compatibility contributors — [https://github.com/i218/ScalableSableCompat](https://github.com/i218/ScalableSableCompat)
+
+All rights reserved.
+
 BSD 3-Clause, see [LICENSE](LICENSE). The mod contains no code from Sable (PolyForm Shield 1.0.0) or
 ScalableLux (LGPL-3.0-only); it only references a Sable class by name.
